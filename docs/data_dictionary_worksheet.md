@@ -1,6 +1,6 @@
 # Data dictionary worksheet: `ticket_market_analytics`
 
-Facts only, for Nick and Nathan to write the table and column descriptions.
+Facts and descriptions for the data dictionary; descriptions written or confirmed by Nick and Nathan.
 Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 
 **Where each fact comes from:**
@@ -56,7 +56,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 
 - Rows: **2**
 - Source file: `working_dedup_v5/working_events.csv` (distinct (segment_id, segment) pairs)
-- Table description:
+- Table description: Ticketmaster's top-level event classification; after cleaning, the data contains 2 segments, Music and Sports.
 
 ### `segment.segment_id`
 
@@ -66,7 +66,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `segment_id`; load rule: distinct values
 - Distinct values: 2
 - Format: 18 characters, letters and digits only (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; Ticketmaster's 18-character segment identifier (case-sensitive).
 
 ### `segment.segment`
 
@@ -77,7 +77,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 2
 - Length as text: 5 to 6 characters
 - Examples: `Music`; `Sports`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The segment name: Music or Sports.
 
 ## `industry`
 
@@ -111,7 +111,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 
 - Rows: **965**
 - Source file: `working_dedup_v5/working_venues.csv` (copied one row per CSV row)
-- Table description:
+- Table description: One row for each Ticketmaster venue that hosts at least one event in the 24 metro areas; venue IDs are source-system records, not necessarily distinct physical buildings.
 
 ### `venue.venue_id`
 
@@ -121,7 +121,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_venues.csv`, column `venue_id`; load rule: copied as is
 - Distinct values: 965
 - Format: 10 to 13 characters; 927 letters and digits only, 38 also contain `-` or `_` (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; Ticketmaster's venue identifier (case-sensitive).
 
 ### `venue.metro_area_geoid`
 
@@ -131,7 +131,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_venues.csv`, column `metro_area_geoid`; load rule: copied as is
 - Distinct values: 24
 - Format: 5 characters, digits only
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Foreign key to METRO_AREA; the metro area the venue is located in.
 
 ### `venue.venue_name`
 
@@ -142,7 +142,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 903
 - Length as text: 4 to 64 characters
 - Examples: `Bowery Ballroom`; `Country Music Hall of Fame and Museum`; `Gentile Arena`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The venue's name as listed on Ticketmaster (e.g., "Bowery Ballroom"); not unique, since different venue IDs can share a name.
 
 ### `venue.venue_address`
 
@@ -154,7 +154,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 883
 - Length as text: 4 to 41 characters
 - Examples: `1 Civic Center Plaza`; `3rd & B St.`; `203 W. Adams St.`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Street address of the venue; NULL for 16 venues with no address listed.
 
 ### `venue.venue_city`
 
@@ -166,7 +166,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 164
 - Length as text: 4 to 17 characters
 - Examples: `Long Beach`; `Tacoma`; `Oklahoma City`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): City of the venue as listed by Ticketmaster; trailing spaces were removed during loading.
 
 ### `venue.venue_state`
 
@@ -178,7 +178,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 20
 - Length as text: 2 characters
 - Examples: `MA`; `TN`; `IL`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Two-letter state abbreviation of the venue (e.g., "MA").
 
 ### `venue.venue_postal_code`
 
@@ -190,7 +190,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 447
 - Length as text: 5 characters
 - Examples: `46203`; `10001`; `80209`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Five-digit ZIP code of the venue, stored as text to keep leading zeros.
 
 ### `venue.venue_latitude`
 
@@ -202,7 +202,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 808
 - Length as text: 18 characters
 - Examples: `36.161101000000000`; `33.420300000000000`; `41.888115370000000`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Latitude of the venue from Ticketmaster; some venues share identical coordinates, so values may be approximate.
 
 ### `venue.venue_longitude`
 
@@ -214,13 +214,13 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 806
 - Length as text: 19 to 20 characters
 - Examples: `-112.076837000000000`; `-71.295700000000000`; `-87.657972120000000`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Longitude of the venue from Ticketmaster; some venues share identical coordinates, so values may be approximate.
 
 ## `genre`
 
 - Rows: **41**
 - Source file: `working_dedup_v5/working_events.csv` (distinct (genre_id, segment_id, genre) rows)
-- Table description:
+- Table description: One row for each of the 41 Ticketmaster genres in the data, each belonging to exactly one segment (22 Music, 19 Sports).
 
 ### `genre.genre_id`
 
@@ -230,7 +230,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `genre_id`; load rule: distinct values
 - Distinct values: 41
 - Format: 11 characters, letters and digits only (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; Ticketmaster's 11-character genre identifier (case-sensitive).
 
 ### `genre.segment_id`
 
@@ -240,7 +240,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `segment_id`; load rule: distinct values
 - Distinct values: 2
 - Format: 18 characters, letters and digits only (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Foreign key to SEGMENT; the segment the genre belongs to.
 
 ### `genre.genre`
 
@@ -251,7 +251,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 41
 - Length as text: 3 to 18 characters
 - Examples: `Metal`; `Golf`; `Gymnastics`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The genre name (e.g., "Metal," "Golf").
 
 ## `metro_demographic`
 
@@ -346,7 +346,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 
 - Rows: **10,895**
 - Source file: `working_dedup_v5/working_events.csv` (copied one row per CSV row). The CSV's segment_id, segment and genre columns are not stored in `event`; they fill `segment` and `genre`.
-- Table description:
+- Table description: One row for each cleaned Ticketmaster event listing scheduled from November 12, 2026 to January 31, 2027 in the 24 metro areas, after removing duplicates, ticket tiers, passes, non-events, and events missing a genre.
 
 ### `event.event_id`
 
@@ -356,7 +356,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `event_id`; load rule: copied as is
 - Distinct values: 10,895
 - Format: 13 to 21 characters; 6,185 letters and digits only, 4,710 also contain `-` or `_` (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; Ticketmaster's event identifier (case-sensitive).
 
 ### `event.venue_id`
 
@@ -366,7 +366,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `venue_id`; load rule: copied as is
 - Distinct values: 965
 - Format: 10 to 13 characters; 10,696 letters and digits only, 199 also contain `-` or `_` (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Foreign key to VENUE; the venue hosting the event.
 
 ### `event.genre_id`
 
@@ -376,7 +376,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Source: `working_events.csv`, column `genre_id`; load rule: copied as is
 - Distinct values: 41
 - Format: 11 characters, letters and digits only (case-sensitive)
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Foreign key to GENRE; the event's genre, which also determines its segment.
 
 ### `event.event_name`
 
@@ -387,7 +387,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 7,030
 - Length as text: 1 to 347 characters
 - Examples: `All Elite Wrestling presents FULL GEAR`; `The War  And Treaty`; `Charlotte Hornets vs. Orlando Magic`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The event's title as listed on Ticketmaster; not unique, since recurring shows repeat titles.
 
 ### `event.event_url`
 
@@ -399,7 +399,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 10,869
 - Length as text: 28 to 224 characters
 - Examples: `https://www.ticketmaster.com/event/Z7r9jZ1A7PI8x`; `https://www.ticketmaster.com/oso-oso-los-angeles-california-11-15-2026/event/0900650BB3E89978`; `https://www.ticketmaster.com/san-antonio-spurs-vs-indiana-pacers-san-antonio-texas-01-06-2027/event/3A006507BB63D052`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Link to the event's ticket listing; not unique, since 4 URLs are shared by 30 recurring-show listings.
 
 ### `event.status`
 
@@ -410,7 +410,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 4
 - Length as text: 6 to 11 characters
 - Examples: `onsale`; `rescheduled`; `offsale`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Ticketmaster's status for the listing: onsale, offsale, cancelled, or rescheduled.
 
 ### `event.local_date`
 
@@ -421,7 +421,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 81
 - Length as text: 10 characters
 - Examples: `2026-12-10`; `2026-12-14`; `2027-01-03`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Date of the event in the venue's local time.
 
 ### `event.local_time`
 
@@ -433,7 +433,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 74
 - Length as text: 8 characters
 - Examples: `22:01:00`; `19:05:00`; `11:00:00`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Start time of the event in the venue's local time; NULL for 245 events with no listed start time.
 
 ### `event.subgenre`
 
@@ -445,7 +445,7 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 28
 - Length as text: 3 to 18 characters
 - Examples: `Bullriding`; `Gymnastics`; `Mixed Martial Arts`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Ticketmaster's subgenre, recorded only for Sports events (e.g., "Mixed Martial Arts"); NULL for all Music events and 4 Sports events.
 
 ### `event.ticketing_platform`
 
@@ -457,4 +457,4 @@ Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 - Distinct values: 24
 - Length as text: 7 to 29 characters
 - Examples: `tix.blumenthalarts.org`; `turntableindy.com`; `link.dice.fm`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Website domain of the event's ticket link in event_url, without "www." (e.g., ticketmaster.com, ticketweb.com).
