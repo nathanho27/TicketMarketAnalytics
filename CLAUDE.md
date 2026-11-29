@@ -619,8 +619,8 @@ OTHER POINTS:
 - **Reproducible:** the numbered scripts in `sql/` (01 to 08) build the same database on another machine. `sql/README.md` says how to run them, with relative paths and no passwords. Nick: run them on your machine and compare with the build log.
 - **Checks:** 57 staging checks (Step 5) and 77 final checks (Step 7) all passed; the six `working_dedup_v5` CSVs were never changed (checksums re-verified); the 5 staging tables were dropped only afterwards; `local_infile` is off again.
 - **One correction made along the way:** `CAST(NULLIF(local_time, '') AS TIME)` returns wrong times in MySQL 9.5, so `local_time` is loaded with `CASE WHEN ... THEN NULL ELSE CAST(...) END` (Decision 6 and the build log).
-- **Data dictionary:** metadata extracted and verified in `docs/data_dictionary_reference_generated.md`; every description is still "to be written" by Nathan and Nick.
-- **Still to do before Nov 30, 11:59 PM:** Nick confirms the six build decisions and reproduces the build; write the column descriptions; write at least 6 business questions (record them verbatim in `docs/project_decisions.md`); write the 3 to 4 page report.
+- **Data dictionary:** metadata extracted and verified in `docs/data_dictionary_reference_generated.md`
+- **Still to do before Nov 30, 11:59 PM:** Nick confirms the six build decisions and reproduces the build; write the column descriptions; write at least 6 business questions (record them verbatim in `docs/project_decisions.md`); confirm or write the 3 to 4 page report.
 
 ### 2026-11-27 — Nathan Ho (handoff written)
 - Wrote `docs/phase3_handoff.md` for Nick: the final database and row counts, the six decisions, the exact commands to reproduce the build on his machine (prerequisites, working directories, expected output for every step), the validation checks, which issues were real vs found in rehearsals, where everything is, and a ready-to-paste prompt for his Claude session. Added `sql/v5_checksums.sha256` so he can verify his six CSV files first.
