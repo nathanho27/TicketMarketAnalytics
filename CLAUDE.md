@@ -422,6 +422,21 @@ verified 2026-11-27):
 Row counts can be checked against the source files with
 `scripts/check_import_counts.py`.
 
+## Phase 4 notes (for writing queries)
+
+Recorded 2026-11-28 as supplied by Nick. The business questions are in
+`docs/project_decisions.md` ("2026-11-28: Business questions (approved by
+Nick and Nathan)").
+
+- Consider using local_date, local_time, and status in queries (date functions like MONTH/DAYOFWEEK, time-based window functions, cancellation counts). No current question uses them; revisit when writing Phase 4 queries.
+- LEFT JOIN: the data is fully connected, so LEFT JOIN only changes results where zeros matter. Natural use: Q2, CROSS JOIN metros × genres, then LEFT JOIN events to show genres with zero listings in a metro.
+- Definitions to settle before writing queries:
+  - Q4 distinct names: exact comparison gives 7,030; event_name's default collation (case/accent-insensitive) gives 6,984 with COUNT(DISTINCT). Pick one and state it.
+  - Cancelled events (160): include or exclude in event counts; apply the same rule to all questions.
+  - Q1 "active venues": every venue has at least one event, so active = venues with listings.
+  - Q5/Q6 "compare": choose the measure (e.g., events per 100,000 residents, events per establishment, rankings).
+- Technique map: inner joins and aggregates in all six; subqueries/CTEs in Q5 and Q6; window functions in Q3 (RANK, SUM() OVER PARTITION BY metro), Q2 (share within metro), and Q5 (ranking); CASE WHEN in Q2.
+
 ## Oral Defense Study Points
 
 MAIN POINT — Candidate keys in METRO_AREA:
@@ -620,3 +635,8 @@ OTHER POINTS:
 - **Steps 0–9 all PASS:** 0 load and insert warnings; 57/57 staging checks, 77/77 final checks and 14/14 cleanup checks; the same 8 tables and row counts (24 / 2 / 3 / 965 / 41 / 24 / 72 / 10,895); `local_infile` off again. My generated data dictionary is identical to Nathan's (`docs/data_dictionary_reference_generated.md`). **No version differences** between 8.0.46 and 9.5.0 (final checks 38 and 49 confirm `local_time` is stored correctly). Every step is in `docs/database_build_log.md`, tagged "(Nick)".
 - **Confirmed all six Phase 3 build decisions** (dated line added under "2026-11-27: Phase 3 build decisions" in `docs/project_decisions.md`).
 - **Remaining for Phase 3** (due Mon Nov 30, 11:59 PM): column descriptions, at least 6 business questions, and the 3–4 page report.
+
+### 2026-11-28 — Nick Silva
+- **Business questions recorded:** the six questions approved by Nick and Nathan are in `docs/project_decisions.md` ("2026-11-28: Business questions (approved by Nick and Nathan)"), verbatim.
+- **Phase 4 notes added:** new section "Phase 4 notes (for writing queries)" above the Oral Defense Study Points: columns to consider (local_date, local_time, status), where LEFT JOIN matters, definitions to settle (Q4 distinct names, cancelled events, Q1 active venues, Q5/Q6 measures), and a technique map.
+- **Remaining for Phase 3** (due Mon Nov 30, 11:59 PM): column descriptions and the 3–4 page report.

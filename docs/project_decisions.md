@@ -947,10 +947,22 @@ compared with the staging text and had 0 differences. Step 7 therefore
 compares the values in the final tables with the staging tables, not only
 the counts. Details are in the build log.
 
+## 2026-11-28: Business questions (approved by Nick and Nathan)
+
+Written and approved by Nick and Nathan; recorded verbatim as supplied by
+Nick on 2026-11-28.
+
+1. Metro activity: Which metros have the most event listings and active venues?
+2. Genre composition: How does event genre/segment composition differ across metros?
+3. Venue concentration: How concentrated are event listings among venues within each metro?
+4. Event variety: How does event variety differ across metros, measured by distinct event names?
+5. Demographic comparisons: How do event listings compare with metro population and median household income?
+6. Industry comparisons: How does event activity compare with entertainment-related industry establishments and employment?
+
 ## Open items
 
 - **Business questions:** not yet written. To be added here verbatim by
-  Nathan and Nick, with the date approved.
+  Nathan and Nick, with the date approved. Done 2026-11-28; see '2026-11-28: Business questions (approved by Nick and Nathan)'.
 - **Data issues noted but not used:**
   - 98 events have an on-sale date of `9999-12-31` (Ticketmaster's
     "unknown" value), and 2 have 2009 on-sale dates. On-sale dates are not
