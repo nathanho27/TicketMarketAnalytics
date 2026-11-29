@@ -54,8 +54,6 @@ collected and combined itself.
 - **Allowed:** help with data collection, cleaning scripts, verification,
   general SQL syntax, understanding errors, and retrieving factual metadata
   from a database they have built.
-- **Reports and video:** do not write the submitted Phase 3 report, the
-  video script, or other graded text.
 - **Ask before:**
   - committing or pushing anything;
   - creating or modifying documentation files;
