@@ -627,6 +627,8 @@ is final and is not revisited here. Each decision was reviewed one at a time
 (options and a recommendation, then approval). Approved by Nathan; Nick to
 confirm.
 
+**2026-11-28:** Confirmed by Nick Silva on 2026-11-28 after reproducing the build on MySQL 8.0.46 (all steps PASS, data dictionary identical).
+
 ### Decision 1: database name and character set
 
 - **Decision:** the database is named `ticket_market_analytics`, with

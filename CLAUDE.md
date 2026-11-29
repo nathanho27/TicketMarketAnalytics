@@ -615,3 +615,8 @@ OTHER POINTS:
 - **Nick: start with `docs/phase3_handoff.md`.** Reproduce the build with the existing scripts (no redesign), record your results in `docs/database_build_log.md` tagged with your name, and confirm the six decisions in `docs/project_decisions.md`.
 - Stopping point: database built and verified on Nathan's machine; everything committed. Not done yet: Nick's reproduction, column descriptions, at least 6 business questions, the 3 to 4 page report (due Monday Nov 30, 11:59 PM).
 
+### 2026-11-28 — Nick Silva
+- **Reproduced Nathan's Phase 3 build** on my Mac with **MySQL 8.0.46** (Nathan used 9.5.0), using the existing `sql/` scripts and `scripts/extract_data_dictionary.py` with no changes, from my own `working_dedup_v5` files (checksums match `sql/v5_checksums.sha256` before and after the load).
+- **Steps 0–9 all PASS:** 0 load and insert warnings; 57/57 staging checks, 77/77 final checks and 14/14 cleanup checks; the same 8 tables and row counts (24 / 2 / 3 / 965 / 41 / 24 / 72 / 10,895); `local_infile` off again. My generated data dictionary is identical to Nathan's (`docs/data_dictionary_reference_generated.md`). **No version differences** between 8.0.46 and 9.5.0 (final checks 38 and 49 confirm `local_time` is stored correctly). Every step is in `docs/database_build_log.md`, tagged "(Nick)".
+- **Confirmed all six Phase 3 build decisions** (dated line added under "2026-11-27: Phase 3 build decisions" in `docs/project_decisions.md`).
+- **Remaining for Phase 3** (due Mon Nov 30, 11:59 PM): column descriptions, at least 6 business questions, and the 3–4 page report.

@@ -655,3 +655,296 @@ compared with the counts in CLAUDE.md, "Working Dataset".
   written or confirmed by Nathan or Nick; until then they stay "to be
   written").
 - **Fix / decision:** none needed.
+
+### 2026-11-28: Step 0, setup check and `working_dedup_v5` checksums (Nick)
+
+- **Machine:** Nick's Mac (arm64), **MySQL 8.0.46** (`mysql  Ver 8.0.46 for macos15 on arm64 (MySQL Community Server - GPL)`); Nathan built with MySQL 9.5.0. MySQL user `root`.
+- **Source files:** `../processed copy/working_dedup_v5/` (Nick's copy; only read).
+- **Commands** (from the repository root):
+
+  ```bash
+  mysql --version
+  mysql -u root -p -e "SHOW DATABASES LIKE 'ticket_market_analytics';"
+  REPO="$(pwd)"
+  cd "../processed copy"
+  shasum -a 256 -c "$REPO/sql/v5_checksums.sha256"
+  cd "$REPO"
+  ```
+
+- **Result** (output pasted by Nick):
+  - `SHOW DATABASES LIKE 'ticket_market_analytics'`: no rows printed (the database does not exist yet), as expected.
+  - Checksums, all six `OK`:
+
+    ```
+    working_dedup_v5/market_labels.csv: OK
+    working_dedup_v5/working_acs1_2025_metros.csv: OK
+    working_dedup_v5/working_cbp2023_metros.csv: OK
+    working_dedup_v5/working_events.csv: OK
+    working_dedup_v5/working_excluded_events.csv: OK
+    working_dedup_v5/working_venues.csv: OK
+    ```
+
+  Nick's six files are byte-identical to the files Nathan built from.
+- **Errors:** `ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)` on some attempts of the `SHOW DATABASES` command: the MySQL password was mistyped. Retyping it worked (no output, as expected). Not a database or data issue.
+- **Outcome:** PASS.
+
+### 2026-11-28: Step 1, create the database (Nick)
+
+- **Source files:** none.
+- **Script:** `sql/01_create_database.sql` (unchanged), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/01_create_database.sql
+  ```
+
+- **Result** (output pasted by Nick):
+
+  ```
+  +-------------------------+---------------+--------------------+
+  | database_name           | character_set | collation          |
+  +-------------------------+---------------+--------------------+
+  | ticket_market_analytics | utf8mb4       | utf8mb4_0900_ai_ci |
+  +-------------------------+---------------+--------------------+
+  ```
+
+  The two checks expected to return no rows printed nothing. No error.
+- **Outcome:** PASS; identical to Nathan's Step 1 result.
+
+### 2026-11-28: Step 2, create the 8 tables (Nick)
+
+- **Source files:** none.
+- **Script:** `sql/02_create_tables.sql` (unchanged), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/02_create_tables.sql
+  ```
+
+- **Result** (output pasted by Nick; all five checks match the expected values and Nathan's result):
+
+  | Check | Expected | Nick's result |
+  |---|---|---|
+  | A: tables and columns | 8 and 36 | 8 and 36 |
+  | B: foreign keys with matching collation | 7 of 7 | 7 of 7 `match` (`utf8mb4_bin` for `event.genre_id`, `event.venue_id`, `genre.segment_id`; `utf8mb4_0900_ai_ci` for the four `metro_area_geoid` / `naics_code` keys) |
+  | C: `utf8mb4_bin` columns | 7 | 7: `event.event_id` varchar(25), `event.genre_id` char(11), `event.venue_id` varchar(15), `genre.genre_id` char(11), `genre.segment_id` char(18), `segment.segment_id` char(18), `venue.venue_id` varchar(15) |
+  | D: nullable columns | 12 | 12: `event` event_url, local_time, subgenre, ticketing_platform; `metro_industry` establishments, employees; `venue` venue_address, venue_city, venue_state, venue_postal_code, venue_latitude decimal(18,15), venue_longitude decimal(18,15) |
+  | E: keys on `metro_area` | `PRIMARY` + 2 unique | `PRIMARY`, `uq_metro_area_census_metro_name`, `uq_metro_area_market_label`, all `NON_UNIQUE` = 0 |
+
+- **Errors:** none.
+- **Outcome:** PASS. No version difference: the column types print the same on 8.0.46 (`int` without a display width, as on 9.5).
+
+### 2026-11-28: Step 3, create the staging tables (Nick)
+
+- **Source files:** none.
+- **Script:** `sql/03_create_staging_tables.sql` (unchanged), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/03_create_staging_tables.sql
+  ```
+
+- **Result** (output pasted by Nick):
+
+  ```
+  +------------------+---------------+
+  | staging_table    | columns_found |
+  +------------------+---------------+
+  | stg_acs          |             3 |
+  | stg_cbp          |             5 |
+  | stg_event        |            13 |
+  | stg_market_label |             3 |
+  | stg_venue        |             9 |
+  +------------------+---------------+
+  +------------+-------------+--------------+----------------+
+  | TABLE_NAME | COLUMN_NAME | COLUMN_TYPE  | COLLATION_NAME |
+  +------------+-------------+--------------+----------------+
+  | stg_event  | event_id    | varchar(100) | utf8mb4_bin    |
+  | stg_event  | genre_id    | varchar(100) | utf8mb4_bin    |
+  | stg_event  | segment_id  | varchar(100) | utf8mb4_bin    |
+  | stg_event  | venue_id    | varchar(100) | utf8mb4_bin    |
+  | stg_venue  | venue_id    | varchar(100) | utf8mb4_bin    |
+  +------------+-------------+--------------+----------------+
+  ```
+
+  Check C (keys or constraints on staging tables) printed nothing, as expected. Check D: `tables_expected_13` = 13; `stg_event`, `stg_venue`, `stg_market_label`, `stg_acs` and `stg_cbp` rows all 0.
+- **Errors:** none.
+- **Outcome:** PASS; matches the expected values in Nathan's Step 3 entry (Nathan's own output was reported, not pasted).
+
+### 2026-11-28: Step 4, load the CSVs into the staging tables (Nick)
+
+- **Source files:** in `../processed copy/working_dedup_v5/`: `working_events.csv`, `working_venues.csv`, `market_labels.csv`, `working_acs1_2025_metros.csv`, `working_cbp2023_metros.csv` (only read; checksums verified in Step 0). `working_excluded_events.csv` is not loaded.
+- **Scripts:** `sql/04a_enable_local_infile.sql`, `sql/04b_load_staging.sql`, `sql/04c_disable_local_infile.sql` (unchanged), MySQL 8.0.46, user `root`.
+- **Commands:**
+
+  ```bash
+  # 4a, from the repository root
+  mysql -u root -p --table < sql/04a_enable_local_infile.sql
+
+  # 4b, from the folder that contains working_dedup_v5
+  cd "../processed copy"
+  mysql -u root -p --local-infile=1 --default-character-set=utf8mb4 --table < "$REPO/sql/04b_load_staging.sql"
+  cd "$REPO"
+
+  # 4c, from the repository root
+  mysql -u root -p --table < sql/04c_disable_local_infile.sql
+  ```
+
+- **Result** (output pasted by Nick for 4b and 4c):
+  - **4a:** output not pasted. 4c's `local_infile_before_expected_1` = 1 and the successful `LOAD DATA LOCAL` in 4b show that 4a switched `local_infile` on.
+  - **4b warnings:** `@@session.warning_count` = 0 after each of the 5 loads.
+  - **4b check A (rows):** `stg_event` 10895, `stg_venue` 965, `stg_market_label` 24, `stg_acs` 24, `stg_cbp` 72.
+  - **4b check B (distinct IDs, case-sensitive):** event IDs 10895, event venue IDs 965, genre IDs 41, segment IDs 2; `stg_venue` venue IDs 965.
+  - **4b check C (event names):** 62 with double quotes, 558 with commas, 268 with non-ASCII characters, 68 with pipes, longest 347 characters.
+  - **4b check D (samples):**
+
+    ```
+    | 1118v0PYZFFVv2 | Summer Breeeze: an Afternoon of Yacht Rock   | 2026-12-06 | 12:00:00 | Rock   | KovZpZAdEltA |
+    | 1118vPoYoUebvC | Lady Radiator, Helen 55, Upon Your Dead Body | 2026-12-03 | 19:00:00 | Rock   | KovZpZAdEl6A |
+    | 11GZvP19aOk4vC | World Team Tennis                            | 2026-12-02 | 19:00:00 | Tennis | KovZ917AtP3  |
+    | 12420 | Austin-Round Rock-San Marcos, TX Metro Area  | Austin    |
+    | 14460 | Boston-Cambridge-Newton, MA-NH Metro Area    | Boston    |
+    | 16740 | Charlotte-Concord-Gastonia, NC-SC Metro Area | Charlotte |
+    ```
+
+  - **4c:** `local_infile_before_expected_1` = 1, `local_infile_now_expected_0` = 0: local loading is off again.
+- **Errors:** none.
+- **Outcome:** PASS; every value equals the expected values in the handoff and Nathan's Step 4 entry (Nathan's own output was reported, not pasted).
+
+### 2026-11-28: Step 5, validate the staging data (Nick)
+
+- **Source files:** none read; the script only reads the staging tables loaded in Step 4.
+- **Script:** `sql/05_validate_staging.sql` (unchanged, 57 read-only checks), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/05_validate_staging.sql
+  ```
+
+- **Result** (full output pasted by Nick): **all 57 checks PASS; row 999 `FAILED CHECKS (must be 0) | 0 | 0 | PASS`.** In every row the actual value equals the expected value, and every value equals Nathan's Step 5 result:
+
+  | Checks | Nick's actual values |
+  |---|---|
+  | 1 to 5, row counts | 10895; 965; 24; 24; 72 |
+  | 6 to 12, dependencies and distinct values | 0; 0; 0; 2 segment IDs; 41 genre IDs (case-sensitive); 3 NAICS codes; 4 status values |
+  | 13 to 19, key uniqueness | 0 duplicates each |
+  | 20 to 24, blanks in `NOT NULL` columns | 0 each |
+  | 25 to 31, links | 0 each |
+  | 32 to 36, edge whitespace | `venue_name` 12; `venue_address` 17; `venue_city` 2; `venue_postal_code` 3; 0 in columns not trimmed |
+  | 37 to 42, blanks | `local_time` 245; `subgenre` 8693; `venue_address` 16; `establishments` 1; `employees` 1; 0 in the 7 other nullable columns |
+  | 43 to 48, ACS and CBP numbers | 24 and 24 whole numbers written as `.0`; 0 above the `INT` limit; 71 and 71 non-blank CBP counts; 0 non-digit |
+  | 49 to 57, formats and lengths | 0 each |
+
+- **Errors:** none.
+- **Version note:** the regular-expression checks (whitespace, dates, times, ZIP codes, coordinates) gave the same counts on MySQL 8.0.46 as on 9.5.0.
+- **Outcome:** PASS. The data may be transferred (Step 6).
+
+### 2026-11-28: Step 6, populate the final tables (Nick)
+
+- **Source files:** none read; the script copies from the validated staging tables.
+- **Script:** `sql/06_populate_tables.sql` (unchanged; the corrected version with `local_time` loaded via `CASE`), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/06_populate_tables.sql
+  ```
+
+- **Result** (full output pasted by Nick): no error; `@@session.warning_count` = 0 after each of the 8 inserts; row counts:
+
+  ```
+  +-------------------+----------+--------+--------+
+  | table_name        | expected | actual | result |
+  +-------------------+----------+--------+--------+
+  | metro_area        |       24 |     24 | PASS   |
+  | segment           |        2 |      2 | PASS   |
+  | industry          |        3 |      3 | PASS   |
+  | venue             |      965 |    965 | PASS   |
+  | genre             |       41 |     41 | PASS   |
+  | metro_demographic |       24 |     24 | PASS   |
+  | metro_industry    |       72 |     72 | PASS   |
+  | event             |    10895 |  10895 | PASS   |
+  +-------------------+----------+--------+--------+
+  ```
+
+- **Errors:** none.
+- **Outcome:** PASS; identical to Nathan's Step 6 result. The staging tables are still in place until Step 7 passes.
+
+### 2026-11-28: Step 7, final checks on the populated tables (Nick)
+
+- **Source files:** none read; the script only reads the 8 final tables and the 5 staging tables.
+- **Script:** `sql/07_final_checks.sql` (unchanged, 77 read-only checks), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/07_final_checks.sql
+  ```
+
+- **Result** (full output pasted by Nick): **all 77 checks PASS; row 999 `FAILED CHECKS (must be 0) | 0 | 0 | PASS`.** Every actual value equals the expected value and Nathan's Step 7 result:
+
+  | Checks | Nick's actual values |
+  |---|---|
+  | 1 to 7, structure | 13 tables; 36 columns; 7 FK columns, 0 with a different collation; 7 `utf8mb4_bin`; 12 nullable; 2 `UNIQUE` keys on `metro_area` |
+  | 8 to 15, row counts | 24; 2; 3; 965; 41; 24; 72; 10895 |
+  | 16 to 29, orphans and empty parents | 0 each |
+  | 30 to 38, values against staging | 0 each, including check 38 (0 events whose `local_time` differs from the source text) |
+  | 39 to 41, nothing lost by splitting | 0 each |
+  | 42 to 50, NULLs and cleaning | NULL `local_time` 245; `subgenre` 8693; `venue_address` 16; `establishments` 1; `employees` 1; 0 in the 7 other nullable columns; 0 empty strings; 0 invented `00:00:00`; 0 venue text with edge whitespace |
+  | 51 to 77, spot values | Austin population 2620945, income 102427; sums 120585924 and 2390556; Austin 7112 establishments 28, 711310 employees 660; El Paso 711320 NULL row 1; CBP sums 5671 and 158097; events New York 2319, Los Angeles 973, Las Vegas 930, El Paso 70; New York venues 117; Mezzrow (`rZ7HnEZ17OePV`) 253; Music 8689, Sports 2206; onsale 10291, cancelled 160; Rock 1676, Jazz 1387, Other 1123; dates 2026-11-12 to 2027-01-31; 7030 distinct event names; latitude sum 35867.716865, longitude sum -92871.581492 |
+
+- **Errors:** none. Check 48's label prints correctly ("... not empty text").
+- **Version note:** check 38 confirms that the `CASE` expression for `local_time` stores every non-blank time correctly on MySQL 8.0.46, as on 9.5.0.
+- **Outcome:** PASS. The staging tables may be dropped (Step 8).
+
+### 2026-11-28: Step 8a, `working_dedup_v5` checksums re-verified before dropping the staging tables (Nick)
+
+- **Source files:** `../processed copy/working_dedup_v5/` (only read).
+- **Command** (same as Step 0):
+
+  ```bash
+  cd "../processed copy"
+  shasum -a 256 -c "$REPO/sql/v5_checksums.sha256"
+  cd "$REPO"
+  ```
+
+- **Result** (output pasted by Nick): six lines, all `OK` (`market_labels.csv`, `working_acs1_2025_metros.csv`, `working_cbp2023_metros.csv`, `working_events.csv`, `working_excluded_events.csv`, `working_venues.csv`). The files were not changed by Steps 4 to 7.
+- **Outcome:** PASS.
+
+### 2026-11-28: Step 8b, drop the staging tables (Nick)
+
+- **Source files:** none.
+- **Script:** `sql/08_drop_staging_tables.sql` (unchanged), MySQL 8.0.46, user `root`, from the repository root.
+- **Command:**
+
+  ```bash
+  mysql -u root -p --table < sql/08_drop_staging_tables.sql
+  ```
+
+- **Result** (full output pasted by Nick):
+  - Tables before: 13 (`event`, `genre`, `industry`, `metro_area`, `metro_demographic`, `metro_industry`, `segment`, `stg_acs`, `stg_cbp`, `stg_event`, `stg_market_label`, `stg_venue`, `venue`).
+  - Tables after: 8 (`event`, `genre`, `industry`, `metro_area`, `metro_demographic`, `metro_industry`, `segment`, `venue`).
+  - **All 14 checks PASS; row 999 `FAILED CHECKS (must be 0) | 0 | 0 | PASS`:** 8 tables; 0 `stg_` tables; 8 ERD tables; rows `metro_area` 24, `segment` 2, `industry` 3, `venue` 965, `genre` 41, `metro_demographic` 24, `metro_industry` 72, `event` 10895; 7 foreign-key columns; 36 columns; global `local_infile` 0.
+- **Errors:** none.
+- **Outcome:** PASS; matches the expected values in Nathan's Step 8b entry (Nathan's own output was reported, not pasted). Nick's database now has exactly the 8 ERD tables.
+
+### 2026-11-28: Step 9, data dictionary extraction and comparison with Nathan's (Nick)
+
+- **Source files:** none; reads `information_schema` for `ticket_market_analytics`.
+- **Script:** `scripts/extract_data_dictionary.py` (unchanged), MySQL 8.0.46, user `root`, from the repository root. The extract was written outside the repository so Nathan's committed file was not overwritten.
+- **Commands:**
+
+  ```bash
+  python3 scripts/extract_data_dictionary.py --database ticket_market_analytics --user root --output /tmp/dictionary_nick.md
+  diff <(grep -v '^Generated ' docs/data_dictionary_reference_generated.md) <(grep -v '^Generated ' /tmp/dictionary_nick.md) && echo "no differences"
+  ```
+
+- **Result** (output pasted by Nick): `Wrote /tmp/dictionary_nick.md`, then `no differences`. Apart from the `Generated ...` timestamp line, Nick's extract is identical to `docs/data_dictionary_reference_generated.md`: same tables, columns, types, collations, NULL rules and keys.
+- **Errors:** none.
+- **Outcome:** PASS.
+
+### 2026-11-28: Reproduction summary (Nick)
+
+- Nick reproduced the whole build (Steps 0 to 9) on his own Mac with **MySQL 8.0.46**, using the committed scripts in `sql/` and `scripts/` without any change, from his own copy of the six `working_dedup_v5` files (byte-identical to Nathan's by checksum, before and after the load).
+- Every step passed on the first run: 0 load and insert warnings; 57 of 57 staging checks, 77 of 77 final checks and 14 of 14 cleanup checks PASS; the generated data dictionary is identical to Nathan's.
+- **No version differences** were found between MySQL 8.0.46 (Nick) and 9.5.0 (Nathan). In particular, final check 38 (stored `local_time` against the source text) and check 49 (no invented `00:00:00`) were 0 on 8.0.46.
+- The only errors were mistyped passwords (`ERROR 1045`) in Step 0.
+- `local_infile` is off on Nick's server (Step 4c and Step 8b check 14).
