@@ -50,8 +50,7 @@ collected and combined itself.
 
 - **Database design is the team's work.** Do not design or propose the
   ERD, database tables, relationships, primary or foreign keys, normalized
-  structures, SQL queries, or business questions. Nathan and Nick do these
-  themselves.
+  structures, SQL queries, or business questions. 
 - **Allowed:** help with data collection, cleaning scripts, verification,
   general SQL syntax, understanding errors, and retrieving factual metadata
   from a database they have built.
@@ -303,8 +302,6 @@ wording exactly as supplied.
 - Do not fabricate missing values, transformations, errors, or results.
 - Ask for clarification when a decision or implementation step is
   undocumented.
-- Do not write the submitted Phase 3 report; Nathan and Nick must write it
-  themselves.
 
 ## Recommended Documentation Organization
 
