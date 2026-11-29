@@ -612,7 +612,7 @@ OTHER POINTS:
   6. cleaning rules: trim the four venue text columns, `NULLIF` on the 12 nullable columns, ACS values validated as whole numbers before casting.
 - `scripts/extract_data_dictionary.py` now includes a `Collation` column.
 - Tests behind these decisions ran on throwaway MySQL servers, not on the project database; they are labeled as tests in the build log.
-- **Next:** turn on local file loading for the load, create the 8 tables, load and validate the staging tables, copy into the final tables, run the final checks, drop the staging tables, then generate the data dictionary. Business questions and the report are still to be written by Nathan and Nick.
+- **Next:** turn on local file loading for the load, create the 8 tables, load and validate the staging tables, copy into the final tables, run the final checks, drop the staging tables, then generate the data dictionary. Business questions and the report are still to be confirmed by Nathan and Nick.
 
 ### 2026-11-27 — Nathan Ho (database built)
 - **The database is built.** `ticket_market_analytics` has the 8 ERD tables, loaded from `working_dedup_v5`: `metro_area` 24, `segment` 2, `industry` 3, `venue` 965, `genre` 41, `metro_demographic` 24, `metro_industry` 72, `event` 10,895. Every step, with its result, is in `docs/database_build_log.md`; the decisions behind it are in `docs/project_decisions.md` ("2026-11-27: Phase 3 build decisions").
