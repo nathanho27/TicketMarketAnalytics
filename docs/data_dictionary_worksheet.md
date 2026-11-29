@@ -1,7 +1,7 @@
 # Data dictionary worksheet: `ticket_market_analytics`
 
 Facts only, for Nick and Nathan to write the table and column descriptions.
-Nothing in this file is a description. Prepared 2026-11-28.
+Descriptions are filled in as Nick and Nathan confirm them. Prepared 2026-11-28.
 
 **Where each fact comes from:**
 - type, NULL allowed and key role: `docs/data_dictionary_reference_generated.md` (generated from the live database);
@@ -18,7 +18,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 
 - Rows: **24**
 - Source file: `working_dedup_v5/market_labels.csv` (copied one row per CSV row)
-- Table description:
+- Table description: One row for each of the 24 U.S. metropolitan areas analyzed in the project.
 
 ### `metro_area.metro_area_geoid`
 
@@ -28,7 +28,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Source: `market_labels.csv`, column `metro_area_geoid`; load rule: copied as is
 - Distinct values: 24
 - Format: 5 characters, digits only
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; the Census Bureau's 5-digit code identifying the metro area (e.g., 12420 for Austin).
 
 ### `metro_area.census_metro_name`
 
@@ -39,7 +39,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 24
 - Length as text: 22 to 57 characters
 - Examples: `San Francisco-Oakland-Fremont, CA Metro Area`; `Indianapolis-Carmel-Greenwood, IN Metro Area`; `Boston-Cambridge-Newton, MA-NH Metro Area`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The official Census name of the metro area (e.g., "Boston-Cambridge-Newton, MA-NH Metro Area"); unique for each metro.
 
 ### `metro_area.market_label`
 
@@ -50,7 +50,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 24
 - Length as text: 6 to 21 characters
 - Examples: `Oklahoma City`; `Chicago`; `Seattle`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The team's short display name for the metro (e.g., "Chicago"); unique for each metro, making it a candidate key.
 
 ## `segment`
 
@@ -83,7 +83,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 
 - Rows: **3**
 - Source file: `working_dedup_v5/working_cbp2023_metros.csv` (distinct (naics_code, naics_label) pairs)
-- Table description:
+- Table description: One row for each of the 3 entertainment-related industry categories (NAICS codes) selected from the 2023 Census County Business Patterns.
 
 ### `industry.naics_code`
 
@@ -94,7 +94,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 3
 - Length as text: 4 to 6 characters
 - Examples: `7112`; `711320`; `711310`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key; the NAICS industry code (7112, 711310, or 711320).
 
 ### `industry.naics_label`
 
@@ -105,7 +105,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 3
 - Length as text: 16 to 75 characters
 - Examples: `Promoters of performing arts, sports, and similar events without facilities`; `Promoters of performing arts, sports, and similar events with facilities`; `Spectator sports`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): The Census name for the industry code (e.g., "Spectator sports").
 
 ## `venue`
 
@@ -257,7 +257,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 
 - Rows: **24**
 - Source file: `working_dedup_v5/working_acs1_2025_metros.csv` (copied one row per CSV row)
-- Table description:
+- Table description: One row of 2025 American Community Survey (ACS) 1-year population and income estimates for each metro area.
 
 ### `metro_demographic.metro_area_geoid`
 
@@ -267,7 +267,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Source: `working_acs1_2025_metros.csv`, column `metro_area_geoid`; load rule: copied as is
 - Distinct values: 24
 - Format: 5 characters, digits only
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Primary key and foreign key to METRO_AREA; each metro has exactly one demographic record.
 
 ### `metro_demographic.population`
 
@@ -278,7 +278,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 24
 - Length as text: 6 to 8 characters
 - Examples: `2242028`; `1785500`; `3092665`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Estimated total population of the metro area, from the 2025 ACS 1-year estimates.
 
 ### `metro_demographic.median_household_income`
 
@@ -289,13 +289,13 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 24
 - Length as text: 5 to 6 characters
 - Examples: `102139`; `118759`; `166364`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Estimated median household income of the metro area in dollars, from the 2025 ACS 1-year estimates.
 
 ## `metro_industry`
 
 - Rows: **72**
 - Source file: `working_dedup_v5/working_cbp2023_metros.csv` (copied one row per CSV row)
-- Table description:
+- Table description: Bridge table between METRO_AREA and INDUSTRY, with one row of 2023 County Business Patterns (CBP) counts for each metro and industry (24 metros × 3 industries = 72 rows).
 
 ### `metro_industry.metro_area_geoid`
 
@@ -305,7 +305,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Source: `working_cbp2023_metros.csv`, column `metro_area_geoid`; load rule: copied as is
 - Distinct values: 24
 - Format: 5 characters, digits only
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Part of the composite primary key; foreign key to METRO_AREA.
 
 ### `metro_industry.naics_code`
 
@@ -316,7 +316,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 3
 - Length as text: 4 to 6 characters
 - Examples: `7112`; `711320`; `711310`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Part of the composite primary key; foreign key to INDUSTRY.
 
 ### `metro_industry.establishments`
 
@@ -328,7 +328,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 60
 - Length as text: 1 to 3 characters
 - Examples: `62`; `81`; `89`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Number of business establishments (physical locations) in the metro for that industry, from 2023 CBP; NULL for El Paso, NAICS 711320, because the Census suppressed the value (fewer than 3 establishments, so the true count is between 0 and 2).
 
 ### `metro_industry.employees`
 
@@ -340,7 +340,7 @@ Nothing in this file is a description. Prepared 2026-11-28.
 - Distinct values: 70
 - Length as text: 2 to 5 characters
 - Examples: `665`; `682`; `1985`
-- Description (Nick/Nathan):
+- Description (Nick/Nathan): Number of paid employees in the metro for that industry during the pay period including March 12, from 2023 CBP; NULL for El Paso, NAICS 711320, for the same suppression reason.
 
 ## `event`
 
