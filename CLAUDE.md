@@ -635,3 +635,33 @@ OTHER POINTS:
 - **Business questions recorded:** the six questions approved by Nick and Nathan are in `docs/project_decisions.md` ("2026-11-28: Business questions (approved by Nick and Nathan)"), verbatim.
 - **Phase 4 notes added:** new section "Phase 4 notes (for writing queries)" above the Oral Defense Study Points: columns to consider (local_date, local_time, status), where LEFT JOIN matters, definitions to settle (Q4 distinct names, cancelled events, Q1 active venues, Q5/Q6 measures), and a technique map.
 - **Remaining for Phase 3** (due Mon Nov 30, 11:59 PM): column descriptions and the 3–4 page report.
+
+### 2026-11-29 — Nick Silva (Phase 3 report draft and session summary)
+
+**Status:** The Phase 3 report draft is complete and ready for Nathan's review: "Ticket Market Analytics Phase 3 Report" (Word, 4 pages, Times New Roman 12). Nick is sending it to Nathan directly; it is not in the repo. Due Mon Nov 30, 11:59 PM.
+
+**What was done this session (Nov 28–29):**
+- Local setup: added /usr/local/mysql/bin to Nick's PATH and reset Nick's local MySQL root password through Workbench (not stored anywhere in the repo).
+- Reproduced Nathan's Phase 3 build on MySQL 8.0.46 (Steps 0–9 all PASS, data dictionary identical, no version differences) and confirmed the six build decisions (see earlier entries and docs/database_build_log.md).
+- Recorded the six business questions and the "Phase 4 notes" section (earlier entries).
+- Filled in all 36 column and 8 table descriptions in docs/data_dictionary_worksheet.md, each checked against the data. Corrected the El Paso wording to "suppressed: true count 0 to 2, not necessarily zero."
+- Verified extra facts used in the report: ticketing_platform equals the event_url domain without "www." for all 10,895 events; 22 Music and 19 Sports genres; subgenre is NULL for all Music events and 4 Sports events; 259 venues share exact coordinates with another venue; 9 ZIP codes map to two city names (after trimming); 1,123 events have genre "Other"; one New York event (Jan 27, 2027) is named only "@" and looks like a placeholder listing.
+- Built the report. After the professor shared a sample data dictionary ("Brightline Goods"), the dictionary section was restructured to match it: tables at a glance (rows and what one row represents), column tables (type, null, key, description), what empty values mean, a Relationships section (including metro_industry resolving the many-to-many between metros and industries), and a Data quality notes section.
+- Report sections: (1) conversion: sources, cleaning funnel 645 non-events filtered → 11,443 → 157 / 167 / 215 / 9 removed → 10,895 events at 965 venues, 3NF normalization, staging build, and a statement that the tables match our Phase 2 ERD; (2) import challenges, described as found (data analysis or rehearsal, none on the real build): case-sensitive IDs, blank values, the time-conversion bug, messy text and numbers, special characters, plus 57/77 checks and Nick's 8.0.46 rebuild; (3) data dictionary; (4) the six approved business questions.
+- Precision fixes made during review: only Ticketmaster ID columns use utf8mb4_bin (all FKs use matching collations); 11,443 is after the 645 non-event filter; Nick's 167-listing pass included a few non-events; the time check is part of the final checks (not added because of the bug); scope is "listings," not "activity."
+
+**Note: report descriptions differ from the worksheet.** To fit 4 pages and follow the professor's format, some descriptions in the report are shorter than in docs/data_dictionary_worksheet.md (e.g., "Primary key;" / "Foreign key to X;" openers removed since the Key column shows them; establishments, employees, local_date, genre, subgenre, venue_name, market_label, event_url, ticketing_platform reworded). The facts are the same. Optional follow-up after submission: sync the worksheet to the report wording.
+
+**Nathan, please check in the report:**
+- the who-did-what lines in section 1;
+- the challenges in section 2;
+- the data quality notes in section 3.
+Every number was verified against this repo.
+
+**Two soft spots (minor, accepted for now):**
+1. The business questions are a bit broad; some ("How does... compare") don't name a specific measure. Fine for Phase 3; define the measures when writing Phase 4 queries (see "Phase 4 notes").
+2. The report is dense: fitting the full data dictionary format into 4 pages meant 9-pt table text and tight spacing.
+
+**One thing to watch:** the data dictionary intro says "the five venue location columns" instead of naming them (venue_city, venue_state, venue_postal_code, venue_latitude, venue_longitude). They're marked Null = yes in the venue table, but list them by name if that reads clearer.
+
+**Next steps:** after Nathan signs off, submit on Canvas, download the submission to confirm it opens, and log the submission here. Phase 4 (SQL queries and charts) is due Dec 9.
