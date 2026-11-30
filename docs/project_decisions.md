@@ -1074,6 +1074,98 @@ Proposed 2026-11-29; **Nick has not confirmed these.**
 Next: formatting (column widths, readability; the report must stay within 4
 pages), then Nick reviews, then the team updates the report.
 
+## 2026-11-29: Proposed business framing for the six questions (Nathan)
+
+Proposed by Nathan on 2026-11-29; **Nick has not confirmed it.** For Nathan and
+Nick to use when finalizing the question wording. It changes no analytical
+decision above, no data and no database. The 2026-11-28 wording remains the
+approved text until the team finalizes new wording.
+
+**Direction (Nathan).** The biggest improvement to the questions is their
+business relevance, not their SQL complexity. Frame the project as an **event
+promoter evaluating entertainment markets across the 24 US metros**, keeping the
+six original topics:
+
+1. Market size and venue availability.
+2. Entertainment composition and market specialization.
+3. How heavily markets are dominated by their largest venues.
+4. Diversity of event offerings versus recurring shows.
+5. Event supply relative to population and household income.
+6. Event listing intensity relative to entertainment industry infrastructure.
+
+**What the data can and cannot support.** The data measures Ticketmaster event
+*listings* (supply). It has no ticket sales, prices, attendance, capacity,
+profitability or consumer demand, and covers only listings dated 2026-11-12 to
+2027-01-31 (about 11 weeks, including the holiday season and the NFL, NBA and
+NHL seasons). The Census context is 2025 (ACS) and 2023 (CBP). So the framing
+should be a **supply-side market landscape**, not "where to enter" or "where
+demand is": a metro with many listings per resident could be a crowded market or
+a healthy one, and the data cannot tell which.
+
+**Assessment (checked against `working_dedup_v5` on 2026-11-29, after the status
+rule: cancelled excluded, rescheduled kept).**
+
+- **The framing fits the data, and the six topics form one story in two halves.**
+  *Market scale* (Q1, Q5, Q6): how big each metro's supply is, in absolute terms,
+  per resident and income, and against the entertainment industry. *Market
+  structure* (Q2, Q3, Q4): what kind of events, how much is held by the biggest
+  venues, and how many listings are repeat shows versus distinct titles. Each of
+  the six is answerable with the measures already agreed.
+- **Overlap and links between the questions (correlations across the 24
+  metros):**
+  - Q1's two measures nearly duplicate each other: listings and venues correlate
+    0.94. Raw listings also track population (0.86), establishments (0.86) and
+    employees (0.90). Absolute size mostly reflects metro size, so Q5 and Q6 are
+    where the insight is: listings per 100,000 residents correlate only 0.33 with
+    raw listings, and listings per establishment range from 0.63 to 5.23.
+  - Q5: listings per resident versus median household income has a correlation
+    of -0.07 across the 24 metros, i.e. no clear straight-line association in
+    this sample. That is not proof that income does or does not explain supply
+    (24 metros, one measure of each, and other factors are not controlled), so
+    it should not be reported as a conclusion about income.
+  - Q2 and Q3 are linked: the Sports share of a metro's listings correlates 0.65
+    with its top venue's share (a stadium or arena concentrates a sports-heavy
+    metro).
+  - Q4's unique-title ratio falls as listings grow (-0.65) and correlates -0.82
+    with listings per resident, so it partly reflects market size, not only
+    variety (Las Vegas is lowest at 0.28). The data does not say why a name
+    repeats, so repeated names must not be assumed to be residencies.
+
+**Weaknesses to handle in the wording (the framing words that overclaim):**
+
+- **"Availability" (Q1):** the data has no venue capacity or open dates. A venue
+  count is the number of venues with at least one counted listing (961 of 965), so
+  it describes the venue base in use, not available venues.
+- **"Dominated" (Q3):** the top venue holds 9% to 35% of a metro's listings and
+  the top 3 hold 20% to 65%, so "concentrated" is accurate; "dominated" is too
+  strong for most metros. Venue IDs are not physical buildings (122 share an
+  exact name with another venue ID; 259 share coordinates), so concentration may
+  be understated.
+- **"Diversity of offerings" (Q4):** distinct event names measure how many
+  listings share a title with another listing versus have a title of their own,
+  not the variety of kinds of events (that is Q2). The data does not say why a
+  title repeats (for example a multi-date run, a recurring series or the same
+  show listed more than once), so the wording must not assume a cause. It should
+  say what is actually counted.
+- **"Infrastructure" (Q6):** the three NAICS codes (spectator sports, and
+  promoters with and without facilities) count industry establishments and their
+  employees, i.e. the promoter and sports-team presence, not venues or buildings.
+  Other entertainment industries (performing arts companies, museums) are not in
+  the data. El Paso's NAICS 711320 cells are suppressed (NULL, true value 0 to 2)
+  and are not zero.
+- **Q5, "per resident":** resident population does not include visitors, so
+  tourist markets (Las Vegas, 36 listings per 100,000 residents) look inflated.
+- **Q2, "specialization":** the Sports share ranges from 9% to 68%. At genre level,
+  the broad genre "Other" is 2% to 24% of a metro's listings, which limits genre
+  conclusions.
+- **Everywhere:** write "listings" and "supply", never sales, demand,
+  profitability or revenue; Ticketmaster does not list every event in a metro.
+
+**How to use this.** When finalizing the wording, keep each question concise and
+business-oriented with no SQL terms, keep the six topics, and put the shared
+definitions in the single definitions note already proposed above. The detailed
+methodology stays in the "Phase 4 notes" section of `CLAUDE.md`.
+
 ## Open items
 
 - **Business questions:** not yet written. To be added here verbatim by
