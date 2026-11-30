@@ -959,6 +959,121 @@ Nick on 2026-11-28.
 5. Demographic comparisons: How do event listings compare with metro population and median household income?
 6. Industry comparisons: How does event activity compare with entertainment-related industry establishments and employment?
 
+## 2026-11-29: Phase 3 report review decisions (Nathan)
+
+Decided by Nathan on 2026-11-29 after reviewing Nick's Phase 3 report draft
+("Ticket Market Analytics Phase 3 Report", 4 pages) against the repo data and
+the professor's sample data dictionary (Brightline Goods). These record **what
+to clarify**, for Nick and Nathan to incorporate into the report. The report
+itself has not been changed, and neither has the database or any data.
+Nick has not yet confirmed these.
+
+1. **Coordinates** (`venue.venue_latitude`, `venue.venue_longitude`).
+   - Problem: both descriptions say "see data quality notes", but no data
+     quality note is about coordinates.
+   - Decision: state the units (decimal degrees); say the coordinates may be
+     approximate (259 venues share exact coordinates with another venue; 808
+     distinct pairs across 965 venues); and document the two venues whose
+     coordinates do not match their listed city and state, so their metro
+     assignment follows the coordinates: Bull Shooters (listed Phoenix, AZ;
+     coordinates in Manhattan; `metro_area_geoid` 35620) and Corazon del
+     Barrio (listed San Diego, CA; coordinates in Jacksonville, FL;
+     `metro_area_geoid` 27260). Source: `docs/data_sources.md`; both venues
+     verified in `working_venues.csv` (v5). Underlying data is not changed.
+2. **NULL descriptions.**
+   - Problem: seven columns allow NULL but have no NULLs in the data
+     (`event_url`, `ticketing_platform`, `venue_city`, `venue_state`,
+     `venue_postal_code`, `venue_latitude`, `venue_longitude`); the report
+     intro names only two of them and calls the rest "the five venue location
+     columns".
+   - Decision: name all seven columns in the introductory sentence, and make
+     clear what NULL means (a value that was not provided; none occurs in
+     these seven in the current data).
+   - Already explained per column, no change needed: `establishments` and
+     `employees` (El Paso, suppressed), `venue_address` (16 venues),
+     `local_time` (245 events), `subgenre` (Music and 4 Sports events).
+3. **CSV-to-table conversion.**
+   - Problem: section 1 does not say which CSV file became which table, or
+     which event columns were kept.
+   - Decision: add a compact explanation (sentences, not another table) that
+     gives the CSV-to-table mapping (`market_labels.csv` to `metro_area`;
+     `working_acs1_2025_metros.csv` to `metro_demographic`;
+     `working_cbp2023_metros.csv` to `industry` and `metro_industry`;
+     `working_venues.csv` to `venue`; `working_events.csv` to `segment`,
+     `genre` and `event`), the original versus retained event columns (the
+     source events file has 91 columns, `working_events.csv` has 13, and the
+     `event` table keeps 10 of them, with the segment and genre names moved to
+     their own tables), and that `working_excluded_events.csv` (548 rows) was
+     not imported.
+4. **Staging terminology.**
+   - Problem: "staging" is not defined, "temporary" is used for two different
+     things, and the 57 and 77 checks are not distinguished.
+   - Decision: say that the build used five all-text staging tables
+     (`stg_event`, `stg_venue`, `stg_market_label`, `stg_acs`, `stg_cbp`)
+     inside the real `ticket_market_analytics` database, separate from the
+     throwaway rehearsal servers; and that the 57 checks ran before the data
+     was transferred and the 77 after.
+
+### Proposed refinements to the six business questions (Nathan, for Nick to review)
+
+Proposed by Nathan on 2026-11-29; **Nick has not confirmed them.** The six
+topics stay the same, and the approved wording above (2026-11-28) is **not
+changed** by this entry: if Nick agrees, the team updates the wording in the
+report. These refine what each question measures. No queries are written and the
+database is not changed.
+
+**Status rule, applies to all six questions:** exclude `cancelled` listings;
+keep `rescheduled` listings. Tested against `working_dedup_v5`: 160 cancelled
+listings drop out (10,895 to 10,735 event listings); 4 venues have only
+cancelled listings, so 961 of the 965 venues have at least one counted
+listing; distinct exact names go from 7,030 to 6,959. Use the term **event
+listings** consistently in all six questions (Q6 currently says "event
+activity").
+
+| Q | Topic | Proposed approach |
+|---|---|---|
+| 1 | Metro activity | Drop the word "active". Keep event listing counts and venue counts as separate measures. Venue counts use the 961 venues with at least one counted listing, so they follow the status rule. |
+| 2 | Genre composition | Primary analysis: segment (Music vs Sports) as a share of each metro's event listings. Secondary: a genre breakdown. |
+| 3 | Venue concentration | Two measures: the top venue's share of the metro's event listings, and the top 3 venues' combined share. Venue IDs are not physical buildings (see the report's data quality notes). |
+| 4 | Event variety | Keep both the raw distinct event name count and the unique-title ratio (distinct names divided by event listings). Use exact names (case-sensitive), not the default case-insensitive comparison of `event_name`. |
+| 5 | Demographic comparisons | Event listings per 100,000 residents, plus a comparison of each metro's rank on that measure with its rank on median household income. |
+| 6 | Industry comparisons | Event listings compared with both establishments and employees (the three NAICS codes together). Flag El Paso's incomplete industry totals: its NAICS 711320 cells are NULL (Census-suppressed, true value 0 to 2), so they must not be treated as zero. |
+
+Evidence behind these proposals (computed from the v5 CSVs on 2026-11-29, after
+the status rule): the Sports share of a metro's listings ranges from 9% to 68%;
+the top venue holds 9% to 35% of its metro's listings; the unique-title ratio
+ranges from 0.28 (Las Vegas) to 0.98 (Houston); raw listing counts correlate
+0.86 with population, which is why Q5 uses a per-capita measure.
+
+**Decided not to do:** no explicit complexity labels in the report, because the
+questions themselves already differ in complexity (Nick's Phase 4 notes put
+window functions in Q2, Q3 and Q5, and subqueries or CTEs in Q5 and Q6).
+
+### Proposed handling of question wording and shared definitions (Nathan, for Nick to review)
+
+Proposed 2026-11-29; **Nick has not confirmed these.**
+
+- **Wording is not final.** Nathan and Nick will finalize the wording of the six
+  questions together. The 2026-11-28 wording above stays the approved text until
+  then. Direction discussed: concise, business-oriented, no SQL terms, same six
+  topics. Points the wording has to settle: drop "active" in Q1 and make the two
+  counts read as separate; make Q2 lead with the Music/Sports mix, with genre as
+  the finer layer; make Q3, Q4 and Q5 signal their measure in business terms
+  (share held by the top venues; distinct names and their share of listings;
+  listings per resident compared with income); use "event listings" and
+  "employees" in Q6.
+- **Shared definitions in one note** below the six questions in the report, not
+  repeated in each question: the status rule (cancelled excluded, rescheduled
+  kept), the term "event listings", exact event names, and El Paso's incomplete
+  industry totals (suppressed, not zero).
+- **Detailed methodology** (measures, edge cases, evidence) is recorded in the
+  "Phase 4 notes" section of `CLAUDE.md`, not here.
+- **When the wording is final:** add it as a new dated entry in this file and
+  mark the 2026-11-28 wording as superseded; do not overwrite it.
+
+Next: formatting (column widths, readability; the report must stay within 4
+pages), then Nick reviews, then the team updates the report.
+
 ## Open items
 
 - **Business questions:** not yet written. To be added here verbatim by

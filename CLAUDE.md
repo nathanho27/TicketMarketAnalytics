@@ -432,6 +432,19 @@ Nick and Nathan)").
   - Q5/Q6 "compare": choose the measure (e.g., events per 100,000 residents, events per establishment, rankings).
 - Technique map: inner joins and aggregates in all six; subqueries/CTEs in Q5 and Q6; window functions in Q3 (RANK, SUM() OVER PARTITION BY metro), Q2 (share within metro), and Q5 (ranking); CASE WHEN in Q2.
 
+**Proposed methodology, added 2026-11-29 by Nathan Ho (Nick has not confirmed).**
+Details and evidence are in `docs/project_decisions.md` ("2026-11-29: Phase 3 report
+review decisions"). Methodology only; no queries are written yet.
+
+- **Status rule for all six questions:** exclude `cancelled` listings, keep `rescheduled` listings. Effect on `working_dedup_v5`: 10,895 to 10,735 event listings; 961 of 965 venues have a counted listing; exact distinct names 7,030 to 6,959. Use the term "event listings" throughout.
+- **Q1:** event listing count and venue count per metro, kept as separate measures; venues = the 961 with a counted listing.
+- **Q2:** primary measure is the Music/Sports share of each metro's event listings; secondary is a genre breakdown. 423 of the 984 metro-genre combinations have no listings once cancelled listings are excluded, so the LEFT JOIN idea in the notes above applies to the genre layer.
+- **Q3:** two measures per metro: the top venue's share and the top 3 venues' combined share of the metro's event listings. Venue IDs are not physical buildings (122 venue IDs share an exact name with another venue ID; 259 venues share coordinates with another venue).
+- **Q4:** both the distinct event name count and the unique-title ratio (distinct names / event listings). Use exact names: the default collation of `event_name` is case- and accent-insensitive, so the exact comparison must be made explicitly.
+- **Q5:** event listings per 100,000 residents, and a comparison of each metro's rank on that measure with its rank on median household income.
+- **Q6:** event listings compared with both establishments and employees, summing the three NAICS codes (they are not nested). El Paso's NAICS 711320 cells are NULL (suppressed, true value 0 to 2): flag El Paso's industry totals as incomplete and never treat NULL as zero.
+- **Where the shared definitions go in the report:** one "Definitions" note below the six questions (status rule, "event listings", exact names, El Paso), so the questions stay short. Question wording is to be finalized by Nathan and Nick.
+
 ## Oral Defense Study Points
 
 MAIN POINT — Candidate keys in METRO_AREA:
