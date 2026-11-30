@@ -1166,6 +1166,69 @@ business-oriented with no SQL terms, keep the six topics, and put the shared
 definitions in the single definitions note already proposed above. The detailed
 methodology stays in the "Phase 4 notes" section of `CLAUDE.md`.
 
+## 2026-11-29: Phase 3 report checklist before submission (Nathan)
+
+Proposed by Nathan on 2026-11-29; **Nick has not confirmed it.** The goal is
+small edits to Nick's existing draft, not a rewrite. Phase 3 is due **Monday
+2026-11-30, 11:59 PM**. The report, database, scripts and data are unchanged by
+this entry.
+
+### Required
+
+1. **Four report corrections** (details in "2026-11-29: Phase 3 report review
+   decisions" above); each is a sentence or a clause, not a new section:
+   - coordinates: fix the "see data quality notes" pointer; add decimal degrees,
+     "may be approximate", and the two venues whose coordinates and metro do not
+     match their listed city;
+   - NULLs: name all seven nullable-but-never-NULL columns in the intro sentence
+     and say what NULL means;
+   - CSV-to-table: a compact explanation (mapping; 91 to 13 to 10 event columns;
+     `working_excluded_events.csv` not imported);
+   - staging: five all-text staging tables in the real database, separate from
+     the rehearsal servers; 57 checks before the transfer, 77 after.
+2. **Business questions:** Nathan and Nick finalize the wording of the six
+   together (same topics, supply-side framing, cautions above, no SQL terms) and
+   add one definitions note (cancelled excluded, rescheduled kept, "event
+   listings", exact names, El Paso suppressed and not zero). Record the final
+   wording as a new dated entry here and mark the 2026-11-28 wording superseded.
+   **Until then the 2026-11-28 wording stays approved.**
+3. **Nick confirms** the proposals in the 2026-11-29 sections of this file.
+4. **Nathan reads** the three parts of the draft Nick asked him to check: the
+   who-did-what lines in section 1, the challenges in section 2, and the data
+   quality notes in section 3.
+5. **Confirm with Nick:** the header ("Group 1", "Nicholas Silva" versus "Nick
+   Silva" in the repo); whether to submit the Word file or a PDF; and whether the
+   course also expects the database itself (for example a dump or the `sql/`
+   scripts), since the requirements only mention the report.
+6. **Four pages or fewer** in the final file, counted in Word after all edits.
+
+### Optional (formatting, only as needed to stay within four pages)
+
+Page 4 has about 4 to 5 free lines (estimated from the PDF; not measured in
+Word) and the required edits add roughly 12 to 15, so a few trims are likely
+needed. Make the content edits first, check the page count in Word, then trim.
+
+- Say the date range and "24 metros" once (they appear in both the section 1 and
+  section 3 introductions).
+- Data quality notes: drop the query-advice endings ("filter on status", "group
+  by metro", "treat them as unknown"); merge "Time gap" into "Listings, not
+  demand"; point the cancelled-events note at the definitions note.
+- In `metro_industry`, explain El Paso once and refer back to it in the second
+  description.
+- Tighten the four Relationships bullets (keep direction and cardinality).
+- Fold the 57/77 check explanation into the existing sentence in section 2.
+- Column widths: keep Column and Type; narrow Null to about 0.3 inch; narrow Key
+  only if its labels get shorter. This widens Description by about 5 to 8%, a few
+  lines at most.
+- Keep each short table on one page after trimming (`metro_industry` starts as a
+  lone row at the bottom of page 2).
+- Last resort: body text from 12 pt to 11 pt (about 3 lines). Keep table text at
+  9 pt and margins at 1 inch.
+
+### After submission (not needed for Phase 3)
+
+- Sync `docs/data_dictionary_worksheet.md` to the report wording.
+
 ## Open items
 
 - **Business questions:** not yet written. To be added here verbatim by
