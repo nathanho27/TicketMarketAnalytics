@@ -959,6 +959,8 @@ Nick on 2026-11-28.
 5. Demographic comparisons: How do event listings compare with metro population and median household income?
 6. Industry comparisons: How does event activity compare with entertainment-related industry establishments and employment?
 
+Superseded by '2026-11-29: Nick confirms Nathan's report review and final business questions'.
+
 ## 2026-11-29: Phase 3 report review decisions (Nathan)
 
 Decided by Nathan on 2026-11-29 after reviewing Nick's Phase 3 report draft
@@ -1228,6 +1230,17 @@ needed. Make the content edits first, check the page count in Word, then trim.
 ### After submission (not needed for Phase 3)
 
 - Sync `docs/data_dictionary_worksheet.md` to the report wording.
+
+## 2026-11-29: Nick confirms Nathan's report review and final business questions
+- Nick confirmed all of Nathan's 2026-11-29 proposals (report corrections, status rule, business framing, checklist). Header uses "Nicholas Silva"; final submission is a PDF; the database itself is not submitted for Phase 3.
+- Final business question wording, approved by Nick and Nathan (supersedes the 2026-11-28 wording):
+  1. Market size: Which metros have the most event listings, and how many venues host them?
+  2. Event mix: How does the Music and Sports balance, and the genre mix, vary across metros?
+  3. Venue concentration: What share of each metro's listings do its top venue and top three venues hold?
+  4. Title variety: How many distinct titles does each metro list, relative to its total listings?
+  5. Supply per resident: How many listings does each metro have per 100,000 residents, and how does that compare with its median household income?
+  6. Industry context: How do each metro's listings compare with its entertainment-industry establishments and employees?
+- Shared definitions note in the report: listings exclude cancelled ones (rescheduled kept), titles compared exactly, El Paso's industry totals incomplete.
 
 ## Open items
 
