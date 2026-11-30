@@ -1241,6 +1241,7 @@ needed. Make the content edits first, check the page count in Word, then trim.
   5. Supply per resident: How many listings does each metro have per 100,000 residents, and how does that compare with its median household income?
   6. Industry context: How do each metro's listings compare with its entertainment-industry establishments and employees?
 - Shared definitions note in the report: listings exclude cancelled ones (rescheduled kept), titles compared exactly, El Paso's industry totals incomplete.
+- Wording update (2026-11-30, Nick and Nathan): Q6 now reads 'Industry context: How does each metro's listing count compare with its entertainment-industry establishments and employees?' (clarity: singular subject). Also clarified in the report that El Paso's 0–2 suppression range applies to establishments only; its employee count is unknown.
 
 ## Open items
 
