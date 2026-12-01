@@ -678,3 +678,6 @@ Every number was verified against this repo.
 **One thing to watch:** the data dictionary intro says "the five venue location columns" instead of naming them (venue_city, venue_state, venue_postal_code, venue_latitude, venue_longitude). They're marked Null = yes in the venue table, but list them by name if that reads clearer.
 
 **Next steps:** after Nathan signs off, submit on Canvas, download the submission to confirm it opens, and log the submission here. Phase 4 (SQL queries and charts) is due Dec 9.
+
+### 2026-11-30 — Nick Silva
+- Phase 3 submitted on Canvas as a PDF ('Ticket Market Analytics Phase 3 Report', 4 pages), including Nathan's review corrections, the final business questions (Q6 updated wording), and the El Paso clarification. Submission downloaded and verified as the correct file. Next: Phase 4 (SQL queries and charts), due Dec 9; start from the 'Phase 4 notes' section in CLAUDE.md and the 2026-11-29 final business questions in docs/project_decisions.md.
