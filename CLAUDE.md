@@ -681,3 +681,21 @@ Every number was verified against this repo.
 
 ### 2026-11-30 — Nick Silva
 - Phase 3 submitted on Canvas as a PDF ('Ticket Market Analytics Phase 3 Report', 4 pages), including Nathan's review corrections, the final business questions (Q6 updated wording), and the El Paso clarification. Submission downloaded and verified as the correct file. Next: Phase 4 (SQL queries and charts), due Dec 9; start from the 'Phase 4 notes' section in CLAUDE.md and the 2026-11-29 final business questions in docs/project_decisions.md.
+
+### 2026-12-05 — Nick Silva
+- Phase 4 queries finalized and signed off by Nick and Nathan: sql/phase4_queries.sql.
+- 8 queries covering all six business questions: Q1 market size, Q2a Music/Sports share
+  and vague-genre share, Q2b genres listed and top genre, Q3 top-1 and top-3 venue share,
+  Q4 title variety, Q5a listings per 100k vs income rank, Q5b average rate by income
+  quartile, Q6 listings per establishment and per 1,000 employees (El Paso flagged as
+  Census-suppressed).
+- Queries use joins, GROUP BY, CASE inside SUM, CTEs, and ROW_NUMBER / RANK / NTILE.
+  Dropped from earlier drafts: the summary scorecard query, the Q3 High/Moderate label,
+  the hand-computed correlation (r = -0.07 will be computed in the visualization tool),
+  and COLLATE.
+- Definition change from Phase 3: titles are now compared case-insensitively (MySQL default),
+  giving 6,913 distinct titles vs 6,959 with exact matching. Only Chicago, Nashville and
+  New York change slightly; no findings change. Documented in the file header.
+- All 8 queries ran clean on Nick's MySQL 8.0.46 (24 rows each, 4 for Q5b).
+- Next: build the visualizations PDF from these results, then submit the .sql and PDF on
+  Canvas by Dec 9 and download both to verify. Phase 5 (video) is also due Dec 9.
