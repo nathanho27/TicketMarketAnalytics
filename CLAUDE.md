@@ -699,3 +699,41 @@ Every number was verified against this repo.
 - All 8 queries ran clean on Nick's MySQL 8.0.46 (24 rows each, 4 for Q5b).
 - Next: build the visualizations PDF from these results, then submit the .sql and PDF on
   Canvas by Dec 9 and download both to verify. Phase 5 (video) is also due Dec 9.
+
+### 2026-12-06 — Nick Silva
+- Built the Phase 4 visualizations in Tableau Cloud (free trial, ends around Dec 18).
+  Workbook: "Ticket Market Analytics Phase 4 Visualizations" on Nick's Tableau Cloud site.
+  A .twbx backup is saved locally (not committed; workbook files are not submitted).
+- Charted 3 of the 6 questions: Q1 market size, Q2 Music vs Sports balance, Q5 supply per
+  resident vs income. Q3, Q4 and Q6 are answered by their queries and findings in
+  sql/phase4_queries.sql (Q3 venue concentration is the first to add if there's time).
+- Data: CSV exports of Q1, Q2a and Q5a from MySQL Workbench (24 rows each; listings total
+  10,735, venues 961). CSVs are kept outside the repo and are not committed.
+- Charts:
+  - Q1 Market Size: horizontal bars, listings by metro, sorted descending, venues in tooltip.
+    Title: "New York lists more events than LA and Las Vegas combined".
+  - Q2 Event Mix: 100% stacked bars, Sports vs Music share by metro, sorted by Sports share,
+    whole-number % labels, 50% reference line (4 metros are majority Sports).
+    Axis "Share of listings (%)", legend title "Segment".
+    Title: "Sports share ranges from 69% (Oklahoma City) to 9% (New York)".
+  - Q5 Supply vs Income: scatter of median household income vs listings per 100k, orange
+    linear trend line, dashed line at the 8.9 overall rate.
+    Title: "Listings per resident don't rise with income (r = -0.07)".
+- Q5 statistics from Tableau's trend line: R-squared = 0.0055 (r = -0.07), p-value = 0.73.
+  Use in the report and video: "Income explains less than 1% of the variation in listings
+  per resident, and the trend isn't statistically significant."
+- Final PDF: docs/phase4/Ticket Market Analytics Phase 4 Visualizations.pdf (4 pages: cover
+  page plus one page per chart with the business question and a source line). All chart
+  values were checked against the query results.
+- Nathan: please review the PDF and sql/phase4_queries.sql before we submit.
+- Next: submit sql/phase4_queries.sql and the visualizations PDF on Canvas by Dec 9 and
+  download both to verify. Phase 5 (video, max 15 min, one business question per slide,
+  no SQL on slides) is also due Dec 9.
+
+**Naming conventions (use these in the final report and video):**
+- "Segment" = the top-level event category, Music or Sports (matches the segment table,
+  the Phase 3 data dictionary, and Q2a). Do not use "event type" or "category".
+- "Listings" (not events, sales or attendance); "metro" for the 24 market areas.
+- Music + Sports = 100% of listings: the data has only these two segments.
+- Chart labels are rounded to whole numbers, so a metro's two shares can add to 101%
+  (e.g. Oklahoma City 68.5% + 31.5% shows as 69% + 32%).
