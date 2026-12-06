@@ -737,3 +737,8 @@ Every number was verified against this repo.
 - Music + Sports = 100% of listings: the data has only these two segments.
 - Chart labels are rounded to whole numbers, so a metro's two shares can add to 101%
   (e.g. Oklahoma City 68.5% + 31.5% shows as 69% + 32%).
+
+### 2026-12-06 — Nathan Ho
+- Independently reproduced the Phase 4 results: ran Nick's submission SQL file (`sql/phase4_queries.sql`) against my local `ticket_market_analytics` database on MySQL 9.5.0. All 8 queries executed successfully and the results match Nick's findings.
+- Both environments have now executed the queries successfully: Nick's MySQL 8.0.46 and my MySQL 9.5.0.
+- No changes made to the SQL file or the visualizations PDF. Still to check: the actual Phase 4 rubric, before deciding whether any additional work is needed (e.g. subquery requirement, which questions are charted).
