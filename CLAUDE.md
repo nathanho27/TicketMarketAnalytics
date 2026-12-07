@@ -749,3 +749,10 @@ Every number was verified against this repo.
   (all 24 rows identical), so the Q5 chart and PDF are unaffected.
 - Phase 4 files are final: sql/phase4_queries.sql and
   docs/phase4/Ticket Market Analytics Phase 4 Visualizations.pdf. Next: submit on Canvas.
+
+### 2026-12-07 — Nick Silva
+- Phase 4 submitted on Canvas: Ticket Market Analytics Phase 4 Queries.sql (matches
+  sql/phase4_queries.sql) and Ticket Market Analytics Phase 4 Visualizations.pdf
+  (matches docs/phase4/). Downloaded both back from Canvas to verify.
+- Next: Phase 5 video (max 15 min, one business question per slide, no SQL on slides),
+  due Dec 9.
