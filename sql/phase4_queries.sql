@@ -179,7 +179,16 @@ ORDER BY unique_title_ratio;
 -- ============================================================
 
 -- Q5a: listings per 100k residents, and how each metro ranks on that vs on income
-WITH metro_rates AS (
+-- (the inner query is a derived table: one row per metro with its rate per 100k)
+SELECT
+    metro,
+    listings,
+    population,
+    ROUND(rate_per_100k, 1) AS listings_per_100k,
+    income AS median_household_income,
+    RANK() OVER (ORDER BY rate_per_100k DESC) AS supply_rank,
+    RANK() OVER (ORDER BY income DESC) AS income_rank
+FROM (
     SELECT
         m.market_label AS metro,
         COUNT(*) AS listings,
@@ -192,16 +201,7 @@ WITH metro_rates AS (
     JOIN metro_demographic d ON d.metro_area_geoid = m.metro_area_geoid
     WHERE e.status <> 'cancelled'
     GROUP BY m.market_label, d.population, d.median_household_income
-)
-SELECT
-    metro,
-    listings,
-    population,
-    ROUND(rate_per_100k, 1) AS listings_per_100k,
-    income AS median_household_income,
-    RANK() OVER (ORDER BY rate_per_100k DESC) AS supply_rank,
-    RANK() OVER (ORDER BY income DESC) AS income_rank
-FROM metro_rates
+) AS metro_rates
 ORDER BY supply_rank;
 
 -- Findings:

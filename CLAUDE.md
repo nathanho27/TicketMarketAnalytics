@@ -742,3 +742,10 @@ Every number was verified against this repo.
 - Independently reproduced the Phase 4 results: ran Nick's submission SQL file (`sql/phase4_queries.sql`) against my local `ticket_market_analytics` database on MySQL 9.5.0. All 8 queries executed successfully and the results match Nick's findings.
 - Both environments have now executed the queries successfully: Nick's MySQL 8.0.46 and my MySQL 9.5.0.
 - No changes made to the SQL file or the visualizations PDF. Still to check: the actual Phase 4 rubric, before deciding whether any additional work is needed (e.g. subquery requirement, which questions are charted).
+
+### 2026-12-07 — Nick Silva
+- Per Nathan's review: rewrote Q5a's CTE as a derived table (subquery in FROM) so the file
+  shows both subquery styles from the rubric. Window functions and results are unchanged
+  (all 24 rows identical), so the Q5 chart and PDF are unaffected.
+- Phase 4 files are final: sql/phase4_queries.sql and
+  docs/phase4/Ticket Market Analytics Phase 4 Visualizations.pdf. Next: submit on Canvas.
